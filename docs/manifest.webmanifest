@@ -1,0 +1,19 @@
+{
+  "name": "PULSE SPL — PULSE SOUND",
+  "short_name": "PULSE SPL",
+  "description": "PULSE SOUND SPL meter and tone generator",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080a",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
