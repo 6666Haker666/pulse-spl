@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PULSE SPL">
+  <meta name="description" content="PULSE SOUND SPL meter and audio tone generator.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>PULSE SPL — PULSE SOUND</title>
+  <style>
+    :root{color-scheme:dark;--red:#ff1f29;--bg:#08080a;--panel:#161619;--muted:#85858d;--line:#29292f}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:620px;margin:0 auto;min-height:100dvh;background:linear-gradient(180deg,#0b0b0e 0%,#08080a 60%)}
+    .hero{height:164px;position:relative;overflow:hidden;display:grid;place-items:center;border-bottom:1px solid #9c151d;background:#160609}
+    .hero video{position:absolute;width:100%;height:100%;inset:0;object-fit:cover}
+    .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0005,#0002 45%,#000b)}
+    .brand{position:relative;z-index:1;text-align:center;text-shadow:0 2px 12px #000}
+    .brand strong{display:block;font-size:25px;letter-spacing:3px;font-weight:950}
+    .brand span{display:block;margin-top:7px;color:var(--red);font:900 10px ui-monospace,monospace;letter-spacing:5px}
+    main{padding:21px 19px 30px}
+    .screen{display:none;animation:appear .18s ease}.screen.active{display:block}
+    @keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .status{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font:800 9px ui-monospace,monospace;letter-spacing:1px;margin:0 2px 18px}
+    .live{color:var(--red)}
+    .readout{border:1px solid #762028;border-radius:21px;padding:27px 12px 25px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#4a0b12 0%,#241014 32%,#171619 78%);box-shadow:0 12px 35px #0008}
+    .number{font-size:clamp(57px,17vw,76px);font-weight:950;letter-spacing:-3px;line-height:1.12;font-variant-numeric:tabular-nums}
+    .unit{margin-top:8px;color:#aaa;font:800 10px ui-monospace,monospace;letter-spacing:2px}
+    .unit.uncal{color:var(--red)}
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:13px 0 17px}
+    .metric,.panel{background:var(--panel);border:1px solid #ffffff0d;border-radius:15px;padding:15px}
+    .metric-label,.label{color:var(--muted);font:850 9px ui-monospace,monospace;letter-spacing:1px}
+    .metric-value{font-size:17px;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .primary{width:100%;border:0;border-radius:13px;background:var(--red);color:white;padding:17px 12px;font-size:12px;font-weight:950;letter-spacing:1.3px;box-shadow:0 7px 20px #ff1f292b}
+    .secondary{border:0;background:none;color:var(--muted);font:850 9px ui-monospace,monospace;letter-spacing:1.3px;padding:16px}
+    .center{text-align:center}
+    .note{font-size:10px;color:var(--muted);line-height:1.55;text-align:center;margin:15px 5px 0}
+    .heading{font-size:21px;font-weight:950;letter-spacing:1.3px;margin:0 0 5px}
+    .subheading{color:var(--muted);font:800 9px ui-monospace,monospace;letter-spacing:1.2px;margin-bottom:20px}
+    .panel{margin-bottom:13px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .freq{font-size:21px;color:var(--red);font-weight:950;font-variant-numeric:tabular-nums}
+    input[type=range]{width:100%;accent-color:var(--red);margin:18px 0 8px}
+    .range-labels{display:flex;justify-content:space-between;color:var(--muted);font:9px ui-monospace,monospace}
+    .quick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:15px}
+    .quick button,.wave{border:1px solid #ffffff12;background:#ffffff09;color:#ddd;border-radius:8px;padding:10px 2px;font:800 10px ui-monospace,monospace}
+    .quick button.selected,.wave.selected{color:var(--red);border-color:#ff1f2980;background:#ff1f291c}
+    .waves{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+    .wave{padding:14px 5px}
+    .play{margin-top:5px}
+    .bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:0 0 env(safe-area-inset-bottom);background:#050506f5;border-top:1px solid #ffffff14;backdrop-filter:blur(16px)}
+    .nav{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+    .nav button{border:0;background:none;color:#85858d;padding:12px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font:850 8px ui-monospace,monospace;letter-spacing:.7px}
+    .nav button.active{color:var(--red)}
+    .nav .ico{font-size:19px;line-height:20px}
+    .setting-title{font:900 11px ui-monospace,monospace;letter-spacing:1px;margin-bottom:12px}
+    .setting-copy{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 16px}
+    .small-action{width:100%;border:0;border-radius:10px;background:var(--red);color:white;padding:14px;font:900 10px ui-monospace,monospace;letter-spacing:1px;margin-top:12px}
+    .danger{background:#ffffff12;color:#eee}
+    .cal-status{font:10px ui-monospace,monospace;color:var(--red);margin-top:12px}
+    .version{font:9px ui-monospace,monospace;color:var(--muted);line-height:1.7}
+    .toast{position:fixed;z-index:9;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#242428;border:1px solid #ffffff20;border-radius:10px;padding:11px 15px;font-size:12px;max-width:90%;text-align:center;transition:.2s}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(min-width:600px){main{padding-left:26px;padding-right:26px}.hero{height:190px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <video id="brandVideo" autoplay muted loop playsinline preload="metadata">
+      <source src="https://6666haker666.github.io/pulse-sound-store./assets/PULSE_SOUND_dark_red.mov%20(video-converter.com).mp4" type="video/mp4">
+    </video>
+    <div class="brand"><strong>PULSE SOUND</strong><span>S P L</span></div>
+  </header>
+  <main>
+    <section class="screen active" id="meterScreen">
+      <div class="status"><span>◉ LIVE MEASUREMENT</span><span id="meterState">● STANDBY</span></div>
+      <div class="readout"><div class="number" id="currentDb">— — —</div><div class="unit uncal" id="dbUnit">dB SPL · NOT CALIBRATED</div></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-label">↗ MAX RESULT</div><div class="metric-value" id="maxDb">— — —</div></div>
+        <div class="metric"><div class="metric-label">♩ INPUT LEVEL</div><div class="metric-value" id="rawDb">— — dBFS</div></div>
+      </div>
+      <button class="primary" id="meterToggle">〰 START MEASUREMENT</button>
+      <div class="center"><button class="secondary" id="resetMax">RESET MAX RESULT</button></div>
+      <p class="note" id="meterNote">The microphone shows raw dBFS. Calibrate with a reference sound level meter in Settings to display an estimated dB SPL.</p>
+    </section>
+
+    <section class="screen" id="generatorScreen">
+      <h1 class="heading">TONE GENERATOR</h1><div class="subheading">PRECISION AUDIO SIGNAL SOURCE</div>
+      <div class="panel">
+        <div class="row"><span class="label">FREQUENCY</span><strong class="freq" id="freqValue">50 Hz</strong></div>
+        <input id="frequency" type="range" min="10" max="20000" step="1" value="50" aria-label="Frequency">
+        <div class="range-labels"><span>10 Hz</span><span>20 000 Hz</span></div>
+        <div class="quick" id="quickFreq">
+          <button data-freq="20">20</button><button data-freq="30">30</button><button data-freq="40">40</button><button data-freq="50" class="selected">50</button><button data-freq="60">60</button><button data-freq="80">80</button><button data-freq="100">100</button>
+        </div>
+      </div>
+      <div class="panel"><div class="label">WAVEFORM</div>
+        <div class="waves" id="waveButtons">
+          <button class="wave selected" data-wave="sine">SINE</button><button class="wave" data-wave="square">SQUARE</button><button class="wave" data-wave="triangle">TRIANGLE</button><button class="wave" data-wave="sawtooth">SAWTOOTH</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="label">OUTPUT LEVEL</span><strong class="freq" style="font-size:16px" id="volumeValue">35%</strong></div>
+        <input id="volume" type="range" min="0" max="80" step="1" value="35" aria-label="Output level">
+      </div>
+      <button class="primary play" id="generatorToggle">▶ START GENERATOR</button>
+      <p class="note">10 Hz–20 kHz is the digital generation range. Actual output depends on the iPhone speaker or connected audio equipment. The built-in speaker cannot reproduce deep bass accurately.</p>
+    </section>
+
+    <section class="screen" id="settingsScreen">
+      <h1 class="heading">SETTINGS</h1><div class="subheading">CALIBRATION & HARDWARE</div>
+      <div class="panel">
+        <div class="setting-title">☷ SPL CALIBRATION</div>
+        <p class="setting-copy">Place the iPhone next to a trusted SPL meter in a steady sound field. Enter the reference reading, then calibrate. Keep the microphone position unchanged.</p>
+        <div class="row"><span class="label">REFERENCE LEVEL</span><strong class="freq" id="referenceValue">94 dB</strong></div>
+        <input id="reference" type="range" min="60" max="130" step="1" value="94" aria-label="Reference level">
+        <button class="small-action" id="calibrate">START METER TO CALIBRATE</button>
+        <div class="cal-status" id="calStatus">NOT CALIBRATED</div>
+        <button class="small-action danger" id="clearCalibration" hidden>RESET CALIBRATION</button>
+      </div>
+      <div class="panel">
+        <div class="setting-title">⌁ EXTERNAL EQUIPMENT</div>
+        <p class="setting-copy">For serious SPL measurements, use a calibrated external measurement microphone or pressure sensor. The built-in iPhone microphone is not a certified SPL instrument.</p>
+      </div>
+      <div class="panel">
+        <div style="font-size:12px;font-weight:950;letter-spacing:2px;margin-bottom:6px">PULSE SPL</div>
+        <div class="version">PULSE SOUND · BLACK / RED EDITION<br>Version 0.1.0 — initial development build</div>
+      </div>
+    </section>
+  </main>
+  <footer class="bottom"><nav class="nav">
+    <button class="active" data-tab="meter"><span class="ico">〰</span><span>SPL METER</span></button>
+    <button data-tab="generator"><span class="ico">∿</span><span>GENERATOR</span></button>
+    <button data-tab="settings"><span class="ico">☷</span><span>SETTINGS</span></button>
+  </nav></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const screens = {meter:$('meterScreen'),generator:$('generatorScreen'),settings:$('settingsScreen')};
+  let tab = 'meter', audioContext = null, micStream = null, analyser = null, meterFrame = 0;
+  let dbfs = -80, maxDbfs = -80, calibration = Number(localStorage.getItem('pulseSPLCalibration'));
+  if (!Number.isFinite(calibration)) calibration = null;
+  let oscillator = null, gainNode = null, wave = 'sine', frequency = 50;
+  let volume = .35, meterRunning = false, toastTimer;
+  const showToast = message => { $('toast').textContent=message; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600); };
+  function switchTab(next) {
+    tab=next;
+    Object.entries(screens).forEach(([name,el])=>el.classList.toggle('active',name===next));
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===next));
+  }
+  document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+  function updateMeterUI() {
+    const calibrated = calibration !== null;
+    $('currentDb').textContent = calibrated ? Math.max(0,dbfs+calibration).toFixed(1) : '— — —';
+    $('maxDb').textContent = calibrated ? Math.max(0,maxDbfs+calibration).toFixed(1)+' dB' : '— — —';
+    $('rawDb').textContent = dbfs.toFixed(1)+' dBFS';
+    $('dbUnit').textContent = calibrated ? 'dB SPL' : 'dB SPL · NOT CALIBRATED';
+    $('dbUnit').classList.toggle('uncal',!calibrated);
+    $('meterState').textContent = meterRunning ? '● LIVE' : '● STANDBY';
+    $('meterState').classList.toggle('live',meterRunning);
+    $('meterToggle').textContent = meterRunning ? '■ STOP METER' : '〰 START MEASUREMENT';
+    $('meterNote').textContent = calibrated ? 'Estimated sound pressure level. Accuracy depends on microphone response, device processing and calibration.' : 'The microphone is showing raw dBFS. Calibrate with a reference sound level meter in Settings to display an estimated dB SPL.';
+  }
+  function meterTick() {
+    if (!analyser) return;
+    const samples = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(samples);
+    let sum=0; for (const sample of samples) sum += sample*sample;
+    const rms=Math.sqrt(sum/samples.length);
+    dbfs=20*Math.log10(Math.max(rms,0.00001));
+    maxDbfs=Math.max(maxDbfs,dbfs);
+    updateMeterUI();
+    meterFrame=requestAnimationFrame(meterTick);
+  }
+  async function startMeter() {
+    if (meterRunning) return;
+    if (!navigator.mediaDevices?.getUserMedia) { showToast('Microphone requires HTTPS and Safari permission.'); return; }
+    try {
+      micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+      audioContext=audioContext || new (window.AudioContext||window.webkitAudioContext)();
+      await audioContext.resume();
+      const source=audioContext.createMediaStreamSource(micStream);
+      analyser=audioContext.createAnalyser(); analyser.fftSize=2048; analyser.smoothingTimeConstant=.15;
+      source.connect(analyser);
+      meterRunning=true; updateMeterUI(); meterTick();
+    } catch (error) {
+      showToast(error.name==='NotAllowedError' ? 'Allow microphone access in Safari settings.' : 'Could not start microphone: '+error.message);
+      stopMeter();
+    }
+  }
+  function stopMeter() {
+    meterRunning=false; cancelAnimationFrame(meterFrame);
+    if (micStream) micStream.getTracks().forEach(track=>track.stop());
+    micStream=null; analyser=null; updateMeterUI();
+  }
+  $('meterToggle').addEventListener('click',()=>meterRunning?stopMeter():startMeter());
+  $('resetMax').addEventListener('click',()=>{maxDbfs=dbfs;updateMeterUI();showToast('Maximum value reset.');});
+
+  const reference=$('reference');
+  reference.addEventListener('input',()=> $('referenceValue').textContent=reference.value+' dB');
+  function updateCalibrationUI() {
+    $('calStatus').textContent=calibration===null?'NOT CALIBRATED':'CALIBRATION OFFSET: '+calibration.toFixed(1)+' dB';
+    $('clearCalibration').hidden=calibration===null; updateMeterUI();
+  }
+  $('calibrate').addEventListener('click',async()=>{
+    if (!meterRunning) { await startMeter(); if (!meterRunning) return; }
+    calibration=Number(reference.value)-dbfs;
+    localStorage.setItem('pulseSPLCalibration',String(calibration));
+    updateCalibrationUI(); showToast('Calibration saved on this device.');
+  });
+  $('clearCalibration').addEventListener('click',()=>{calibration=null;localStorage.removeItem('pulseSPLCalibration');updateCalibrationUI();showToast('Calibration cleared.');});
+
+  const freqInput=$('frequency');
+  function setFrequency(value) {
+    frequency=Math.max(10,Math.min(20000,Number(value)));
+    freqInput.value=String(frequency); $('freqValue').textContent=Math.round(frequency)+' Hz';
+    document.querySelectorAll('[data-freq]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.freq)===frequency));
+    if (oscillator) oscillator.frequency.setTargetAtTime(frequency,audioContext.currentTime,.015);
+  }
+  freqInput.addEventListener('input',()=>setFrequency(freqInput.value));
+  document.querySelectorAll('[data-freq]').forEach(b=>b.addEventListener('click',()=>setFrequency(b.dataset.freq)));
+  $('volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;$('volumeValue').textContent=e.target.value+'%';if(gainNode)gainNode.gain.setTargetAtTime(volume*.8,audioContext.currentTime,.02);});
+  document.querySelectorAll('[data-wave]').forEach(b=>b.addEventListener('click',()=>{
+    wave=b.dataset.wave;document.querySelectorAll('[data-wave]').forEach(x=>x.classList.toggle('selected',x===b));
+    if(oscillator) oscillator.type=wave;
+  }));
+  async function startGenerator() {
+    try {
+      audioContext=audioContext || new (window.AudioContext||window.webkitAudioContext)();
+      await audioContext.resume();
+      oscillator=audioContext.createOscillator(); gainNode=audioContext.createGain();
+      oscillator.type=wave; oscillator.frequency.value=frequency; gainNode.gain.value=volume*.8;
+      oscillator.connect(gainNode);gainNode.connect(audioContext.destination);oscillator.start();
+      $('generatorToggle').textContent='■ STOP SIGNAL';
+      $('generatorToggle').style.background='#343439';
+    } catch(error) { showToast('Audio could not start: '+error.message); stopGenerator(); }
+  }
+  function stopGenerator() {
+    if(oscillator){try{oscillator.stop();oscillator.disconnect();}catch(e){}}
+    oscillator=null; if(gainNode){gainNode.disconnect();gainNode=null;}
+    $('generatorToggle').textContent='▶ START GENERATOR';$('generatorToggle').style.background='';
+  }
+  $('generatorToggle').addEventListener('click',()=>oscillator?stopGenerator():startGenerator());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopGenerator();stopMeter();}});
+  const video=$('brandVideo'); video.play().catch(()=>{});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+  updateCalibrationUI(); updateMeterUI(); setFrequency(50);
+})();
+</script>
+</body>
+</html>
