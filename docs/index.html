@@ -149,7 +149,9 @@
   const $ = id => document.getElementById(id);
   const screens = {meter:$('meterScreen'),generator:$('generatorScreen'),settings:$('settingsScreen')};
   let tab = 'meter', audioContext = null, micStream = null, analyser = null, meterFrame = 0;
-  let dbfs = -80, maxDbfs = -80, calibration = Number(localStorage.getItem('pulseSPLCalibration'));
+  let dbfs = -80, maxDbfs = -80;
+  const savedCalibration = localStorage.getItem('pulseSPLCalibration');
+  let calibration = savedCalibration === null ? null : Number(savedCalibration);
   if (!Number.isFinite(calibration)) calibration = null;
   let oscillator = null, gainNode = null, wave = 'sine', frequency = 50;
   let volume = .35, meterRunning = false, toastTimer;
