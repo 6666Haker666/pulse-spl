@@ -1,0 +1,33 @@
+name: Regenerate PULSE SPL app icons
+
+on:
+  push:
+    paths:
+      - "docs/icon.svg"
+      - ".github/workflows/regenerate-icons.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render PNG app icons from SVG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 180 -h 180 docs/icon.svg -o docs/apple-touch-icon.png
+          rsvg-convert -w 192 -h 192 docs/icon.svg -o docs/icon-192.png
+          rsvg-convert -w 512 -h 512 docs/icon.svg -o docs/icon-512.png
+      - name: Commit updated icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/apple-touch-icon.png docs/icon-192.png docs/icon-512.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Regenerate PULSE SPL app icons with subtle SPL glow"
+            git push
+          fi
