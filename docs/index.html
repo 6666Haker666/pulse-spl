@@ -53,6 +53,8 @@
     .freq-display{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:17px 0 15px}
     .freq-number{font-size:clamp(43px,13vw,60px);font-weight:950;letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums}
     .freq-unit{font-size:14px;color:#ff4a55;font-weight:900}
+    .freq-range{display:block;width:100%;margin:2px 0 7px;accent-color:var(--red);touch-action:pan-y}
+    .range-ends{display:flex;justify-content:space-between;color:#92929a;font:800 8px ui-monospace,monospace;letter-spacing:.5px;margin-bottom:14px}
     .adjust{display:grid;grid-template-columns:1fr 1fr;gap:9px}
     .adjust button,.stepper button{height:43px;border:1px solid #ffffff16;border-radius:11px;background:#ffffff08;color:#f4f4f5;font-size:17px;font-weight:800}
     .adjust button:active,.stepper button:active{background:#f3263228;border-color:#f3263280}
@@ -121,13 +123,17 @@
       <div class="panel">
         <div class="panel-label">ЧАСТОТА СИГНАЛА</div>
         <div class="freq-display"><strong class="freq-number" id="freqValue">50</strong><span class="freq-unit">Гц</span></div>
+        <input class="freq-range" id="frequencyRange" type="range" min="0" max="1000" step="1" value="133" aria-label="Частота от 20 до 20000 герц">
+        <div class="range-ends"><span>20 Гц</span><span>20 000 Гц · 20 кГц</span></div>
         <div class="adjust">
           <button id="freqDown">− <span>1 ГЦ</span></button>
           <button id="freqUp">+ <span>1 ГЦ</span></button>
         </div>
         <div class="preset-grid" id="quickFreq">
-          <button class="preset" data-freq="20">20 Гц</button><button class="preset" data-freq="30">30 Гц</button><button class="preset" data-freq="40">40 Гц</button><button class="preset active" data-freq="50">50 Гц</button>
-          <button class="preset" data-freq="60">60 Гц</button><button class="preset" data-freq="80">80 Гц</button><button class="preset" data-freq="100">100 Гц</button><button class="preset" data-freq="120">120 Гц</button>
+          <button class="preset" data-freq="20">20</button><button class="preset" data-freq="30">30</button><button class="preset" data-freq="40">40</button><button class="preset active" data-freq="50">50</button>
+          <button class="preset" data-freq="60">60</button><button class="preset" data-freq="80">80</button><button class="preset" data-freq="100">100</button><button class="preset" data-freq="120">120</button>
+          <button class="preset" data-freq="200">200</button><button class="preset" data-freq="500">500</button><button class="preset" data-freq="1000">1 кГц</button><button class="preset" data-freq="2000">2 кГц</button>
+          <button class="preset" data-freq="5000">5 кГц</button><button class="preset" data-freq="10000">10 кГц</button><button class="preset" data-freq="15000">15 кГц</button><button class="preset" data-freq="20000">20 кГц</button>
         </div>
       </div>
       <div class="panel">
@@ -229,12 +235,16 @@
   $('calibrate').addEventListener('click',async()=>{if(!meterRunning){await startMeter();if(!meterRunning)return}calibration=referenceLevel-dbfs;localStorage.setItem('pulseSPLCalibration',String(calibration));updateCalibrationUI();showToast('Калибровка сохранена на этом устройстве.')});
   $('clearCalibration').addEventListener('click',()=>{calibration=null;localStorage.removeItem('pulseSPLCalibration');updateCalibrationUI();showToast('Калибровка сброшена.')});
 
+  const sliderToFrequency=position=>Math.round(20*Math.pow(1000,Number(position)/1000));
+  const frequencyToSlider=value=>Math.round(Math.log(Number(value)/20)/Math.log(1000)*1000);
   function setFrequency(value){
-    frequency=Math.max(10,Math.min(20000,Math.round(Number(value))));
+    frequency=Math.max(20,Math.min(20000,Math.round(Number(value))));
     $('freqValue').textContent=frequency.toLocaleString('ru-RU');
+    $('frequencyRange').value=frequencyToSlider(frequency);
     document.querySelectorAll('[data-freq]').forEach(b=>b.classList.toggle('active',Number(b.dataset.freq)===frequency));
     if(oscillator&&audioContext)oscillator.frequency.setTargetAtTime(frequency,audioContext.currentTime,.015);
   }
+  $('frequencyRange').addEventListener('input',event=>setFrequency(sliderToFrequency(event.target.value)));
   $('freqDown').addEventListener('click',()=>setFrequency(frequency-1));
   $('freqUp').addEventListener('click',()=>setFrequency(frequency+1));
   document.querySelectorAll('[data-freq]').forEach(b=>b.addEventListener('click',()=>setFrequency(b.dataset.freq)));
