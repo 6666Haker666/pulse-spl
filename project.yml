@@ -14,15 +14,13 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Sources/PulseSPL
-    info:
-      properties:
-        CFBundleDisplayName: PULSE SPL
-        NSMicrophoneUsageDescription: "PULSE SPL uses the microphone to estimate sound level."
-        UIUserInterfaceStyle: Dark
+      - path: Sources/PulseSPL
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pulsesound.pulsespl
         PRODUCT_NAME: "PULSE SPL"
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "PULSE SPL"
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "PULSE SPL uses the microphone to estimate sound level."
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         SWIFT_EMIT_LOC_STRINGS: YES
