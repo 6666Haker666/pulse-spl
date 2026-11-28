@@ -1,5 +1,5 @@
-const CACHE = "pulse-spl-web-v21";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./assets/pulse-sound.mp4"];
+const CACHE = "pulse-spl-web-v22";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./assets/PULSE_SOUND_dark_red.mov%20(video-converter.com).mp4"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
