@@ -104,7 +104,7 @@
     <div class="brand"><strong>PULSE SOUND</strong><span>S P L</span></div>
   </header>
   <main>
-    <section class="screen active" id="meterScreen">
+    <section class="screen" id="meterScreen">
       <div class="eyebrow"><span>ИЗМЕРЕНИЕ ЗВУКА</span><span class="state" id="meterState">ОЖИДАНИЕ</span></div>
       <div class="readout">
         <div class="number" id="currentDb">— — —</div>
@@ -119,7 +119,7 @@
       <p class="note" id="meterNote">Для отображения примерного dB SPL откалибруй микрофон по эталонному шумомеру в настройках.</p>
     </section>
 
-    <section class="screen" id="generatorScreen">
+    <section class="screen active" id="generatorScreen">
       <h1 class="heading">ГЕНЕРАТОР</h1><div class="subheading">ГЕНЕРАЦИЯ ТЕСТОВОГО СИГНАЛА</div>
       <div class="panel">
         <div class="panel-label">ЧАСТОТА СИГНАЛА</div>
@@ -147,7 +147,7 @@
       <div class="panel">
         <div class="level-row"><span class="panel-label">ГРОМКОСТЬ ВЫХОДА</span><strong class="level-value" id="volumeValue">20%</strong></div>
         <input class="volume-range" id="volumeRange" type="range" min="0" max="100" step="1" value="20" aria-label="Громкость генератора от 0 до 100 процентов">
-        <div class="level-row level-controls"><button id="volumeDown" aria-label="Уменьшить громкость">−</button><div class="level-meter"><div class="level-fill" id="volumeFill"></div></div><button id="volumeUp" aria-label="Увеличить громкость">+</button></div>
+        <div class="level-row level-controls"><button id="volumeDown" aria-label="Уменьшить громкость">−</button><button id="volumeUp" aria-label="Увеличить громкость">+</button></div>
       </div>
       <button class="primary play" id="generatorToggle">▶ ЗАПУСТИТЬ СИГНАЛ</button>
       <p class="note">Начинай с небольшой громкости. Перед подключением к усилителю убавь его уровень. Динамик iPhone не воспроизводит глубокий бас достоверно.</p>
@@ -185,7 +185,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const screens = {meter:$('meterScreen'),generator:$('generatorScreen'),settings:$('settingsScreen')};
-  let tab='meter', audioContext=null, micStream=null, analyser=null, meterFrame=0;
+  let tab='generator', audioContext=null, micStream=null, analyser=null, meterFrame=0;
   let dbfs=-80,maxDbfs=-80,meterRunning=false,toastTimer;
   const saved=localStorage.getItem('pulseSPLCalibration');
   let calibration=saved===null?null:Number(saved);
