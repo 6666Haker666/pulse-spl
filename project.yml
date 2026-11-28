@@ -1,0 +1,27 @@
+name: PulseSPL
+options:
+  bundleIdPrefix: com.pulsesound
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  PulseSPL:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/PulseSPL
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pulsesound.pulsespl
+        PRODUCT_NAME: PULSE SPL
+        INFOPLIST_KEY_CFBundleDisplayName: PULSE SPL
+        INFOPLIST_KEY_NS microphoneUsageDescription: "PULSE SPL uses the microphone to estimate sound level."
+        INFOPLIST_KEY_NS MicrophoneUsageDescription: "PULSE SPL uses the microphone to estimate sound level."
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
