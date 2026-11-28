@@ -70,6 +70,7 @@
     .level-controls{display:flex;align-items:center;gap:10px}
     .level-controls button{width:40px;height:38px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff08;color:#fff;font-size:18px;font-weight:800}
     .level-meter{height:6px;border-radius:10px;background:#333238;overflow:hidden}
+    .volume-range{display:block;width:100%;height:22px;margin:0 0 12px;accent-color:var(--red);touch-action:pan-y}
     .level-fill{height:100%;width:20%;border-radius:10px;background:linear-gradient(90deg,#9d0b19,#ff3440);transition:width .15s}
     .play{margin-top:3px}
     .setting-title{font:900 10px ui-monospace,monospace;letter-spacing:1.2px;margin-bottom:10px}
@@ -145,6 +146,7 @@
       </div>
       <div class="panel">
         <div class="level-row"><span class="panel-label">ГРОМКОСТЬ ВЫХОДА</span><strong class="level-value" id="volumeValue">20%</strong></div>
+        <input class="volume-range" id="volumeRange" type="range" min="0" max="100" step="1" value="20" aria-label="Громкость генератора от 0 до 100 процентов">
         <div class="level-row level-controls"><button id="volumeDown" aria-label="Уменьшить громкость">−</button><div class="level-meter"><div class="level-fill" id="volumeFill"></div></div><button id="volumeUp" aria-label="Увеличить громкость">+</button></div>
       </div>
       <button class="primary play" id="generatorToggle">▶ ЗАПУСТИТЬ СИГНАЛ</button>
@@ -248,19 +250,26 @@
   $('freqDown').addEventListener('click',()=>setFrequency(frequency-1));
   $('freqUp').addEventListener('click',()=>setFrequency(frequency+1));
   document.querySelectorAll('[data-freq]').forEach(b=>b.addEventListener('click',()=>setFrequency(b.dataset.freq)));
-  function updateVolume(){
-    $('volumeValue').textContent=Math.round(volume*100)+'%';
-    $('volumeFill').style.width=(volume/.8*100)+'%';
-    if(gainNode&&audioContext)gainNode.gain.setTargetAtTime(volume*.8,audioContext.currentTime,.02);
+  function setVolume(value){
+    volume=Math.max(0,Math.min(1,Number(value)));
+    $('volumeRange').value=Math.round(volume*100);
+    updateVolume();
   }
-  $('volumeDown').addEventListener('click',()=>{volume=Math.max(0,Math.round((volume-.05)*100)/100);updateVolume()});
-  $('volumeUp').addEventListener('click',()=>{volume=Math.min(.8,Math.round((volume+.05)*100)/100);updateVolume()});
+  function updateVolume(){
+    const percent=Math.round(volume*100);
+    $('volumeValue').textContent=percent+'%';
+    $('volumeFill').style.width=percent+'%';
+    if(gainNode&&audioContext)gainNode.gain.setTargetAtTime(volume,audioContext.currentTime,.02);
+  }
+  $('volumeRange').addEventListener('input',event=>setVolume(Number(event.target.value)/100));
+  $('volumeDown').addEventListener('click',()=>setVolume(Math.round((volume-.05)*100)/100));
+  $('volumeUp').addEventListener('click',()=>setVolume(Math.round((volume+.05)*100)/100));
   document.querySelectorAll('[data-wave]').forEach(b=>b.addEventListener('click',()=>{wave=b.dataset.wave;document.querySelectorAll('[data-wave]').forEach(x=>x.classList.toggle('active',x===b));if(oscillator)oscillator.type=wave}));
   async function startGenerator(){
     try{
       audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();await audioContext.resume();
       oscillator=audioContext.createOscillator();gainNode=audioContext.createGain();
-      oscillator.type=wave;oscillator.frequency.value=frequency;gainNode.gain.value=volume*.8;
+      oscillator.type=wave;oscillator.frequency.value=frequency;gainNode.gain.value=volume;
       oscillator.connect(gainNode);gainNode.connect(audioContext.destination);oscillator.start();
       $('generatorToggle').textContent='■ ОСТАНОВИТЬ СИГНАЛ';$('generatorToggle').style.background='linear-gradient(100deg,#333338,#242428)';$('generatorToggle').style.borderColor='#555';
     }catch(error){showToast('Не удалось запустить звук: '+error.message);stopGenerator()}
