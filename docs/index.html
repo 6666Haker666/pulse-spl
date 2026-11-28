@@ -281,7 +281,19 @@
   }
   $('generatorToggle').addEventListener('click',()=>oscillator?stopGenerator():startGenerator());
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopGenerator();stopMeter()}});
-  $('brandVideo').play().catch(()=>{});
+  const brandVideo=$('brandVideo');
+  const startBrandVideo=()=>{
+    brandVideo.muted=true;
+    const playPromise=brandVideo.play();
+    if(playPromise&&typeof playPromise.catch==='function')playPromise.catch(()=>{});
+  };
+  brandVideo.addEventListener('loadeddata',startBrandVideo,{once:true});
+  brandVideo.addEventListener('canplay',startBrandVideo);
+  document.addEventListener('touchstart',startBrandVideo,{passive:true});
+  document.addEventListener('click',startBrandVideo);
+  window.addEventListener('pageshow',startBrandVideo);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)startBrandVideo()});
+  startBrandVideo();
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   updateCalibrationUI();updateMeterUI();updateReference();setFrequency(50);updateVolume();
 })();
