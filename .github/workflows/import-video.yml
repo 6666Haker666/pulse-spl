@@ -1,0 +1,58 @@
+name: Import original Pulse Sound video and deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-video.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pulse-video-import
+  cancel-in-progress: false
+
+jobs:
+  import-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download original MP4 from Dropbox
+        run: |
+          mkdir -p docs/assets
+          curl --fail --location --retry 3 --output docs/assets/pulse-sound.mp4 'https://www.dropbox.com/scl/fi/x43w8sc8k46m9qy2kkkqj/PULSE_SOUND_dark_red.mov-rlkey-jhkvt7w44m8fm7oir2q9zqy6a-st-ztvugki5-dl-0.mp4?rlkey=qrnsnrt90xqjea0im3znq0l8z&raw=1'
+          test "$(stat -c%s docs/assets/pulse-sound.mp4)" -gt 1000000
+          file docs/assets/pulse-sound.mp4
+
+      - name: Commit imported video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/pulse-sound.mp4
+          if ! git diff --cached --quiet; then
+            git commit -m "Add original Pulse Sound banner video"
+            git push
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
