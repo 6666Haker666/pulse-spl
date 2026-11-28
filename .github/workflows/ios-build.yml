@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -17,3 +18,14 @@ jobs:
         run: xcodegen generate
       - name: Build for iOS Simulator
         run: xcodebuild -project PulseSPL.xcodeproj -scheme PulseSPL -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Package simulator app
+        run: |
+          mkdir -p build-artifacts
+          ditto build/Build/Products/Debug-iphonesimulator/PULSE\ SPL.app build-artifacts/PULSE-SPL-Simulator.app
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PULSE-SPL-Simulator
+          path: build-artifacts/PULSE-SPL-Simulator.app
+          if-no-files-found: error
+          retention-days: 7
