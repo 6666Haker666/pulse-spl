@@ -32,17 +32,10 @@
     .state{display:inline-flex;align-items:center;gap:6px;color:#777780}
     .state:before{content:"";width:6px;height:6px;border-radius:50%;background:#666}
     .state.live{color:#ff5961}.state.live:before{background:var(--red);box-shadow:0 0 10px #f32632}
-    .meter-card{position:relative;overflow:hidden;padding:22px 14px 20px;border:1px solid #542027;border-radius:24px;background:linear-gradient(155deg,#241014 0%,#171316 55%,#111114 100%);box-shadow:0 16px 38px #0008}
-    .meter-card:before{content:"";position:absolute;width:220px;height:220px;left:50%;top:-175px;transform:translateX(-50%);border-radius:50%;background:#e51b2a;filter:blur(75px);opacity:.2;pointer-events:none}
-    .meter-caption{position:relative;color:#aaaab1;text-align:center;font:800 9px ui-monospace,monospace;letter-spacing:2px}
-    .gauge{--progress:0deg;position:relative;width:min(66vw,244px);aspect-ratio:1;margin:18px auto 13px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from -135deg,var(--red) 0deg,var(--red) var(--progress),#343137 var(--progress),#343137 270deg,transparent 270deg);filter:drop-shadow(0 8px 18px #0008)}
-    .gauge:before{content:"";position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 50% 28%,#2a171c,#111114 72%);border:1px solid #ffffff0d}
-    .gauge:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -135deg,transparent 0deg,transparent 269deg,#ffffff12 270deg);pointer-events:none}
-    .gauge-inner{position:relative;z-index:1;text-align:center}
-    .number{font-size:clamp(54px,16vw,76px);line-height:1;font-weight:950;letter-spacing:-4px;font-variant-numeric:tabular-nums}
-    .unit{margin-top:9px;color:#b8aeb2;font:900 10px ui-monospace,monospace;letter-spacing:2px}
-    .uncal{color:#ff5961}
-    .gauge-foot{color:#7d777c;text-align:center;font:800 8px ui-monospace,monospace;letter-spacing:1.5px}
+    .readout{border:1px solid #762028;border-radius:21px;padding:27px 12px 25px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#4a0b12 0%,#241014 32%,#171619 78%);box-shadow:0 12px 35px #0008}
+    .number{font-size:clamp(57px,17vw,76px);font-weight:950;letter-spacing:-3px;line-height:1.12;font-variant-numeric:tabular-nums}
+    .unit{margin-top:8px;color:#aaa;font:800 10px ui-monospace,monospace;letter-spacing:2px}
+    .unit.uncal{color:var(--red)}
     .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 16px}
     .stat{min-width:0;padding:14px 14px 13px;border:1px solid #ffffff0c;border-radius:15px;background:linear-gradient(145deg,#19191d,#111114)}
     .stat-label{color:#898991;font:850 8px ui-monospace,monospace;letter-spacing:1.1px}
@@ -95,7 +88,7 @@
     .toast{position:fixed;z-index:9;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#242428;border:1px solid #ffffff20;border-radius:12px;padding:12px 16px;font-size:11px;max-width:90%;text-align:center;transition:.2s}
     .toast.show{opacity:1;transform:translate(-50%,0)}
     @media(min-width:600px){main{padding-left:26px;padding-right:26px}.hero{height:185px}}
-    @media(max-width:360px){main{padding-left:13px;padding-right:13px}.gauge{width:218px}.number{font-size:56px}.panel{padding:14px}}
+    @media(max-width:360px){main{padding-left:13px;padding-right:13px}.number{font-size:56px}.panel{padding:14px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -110,13 +103,12 @@
   <main>
     <section class="screen active" id="meterScreen">
       <div class="eyebrow"><span>ИЗМЕРЕНИЕ ЗВУКА</span><span class="state" id="meterState">ОЖИДАНИЕ</span></div>
-      <div class="meter-card">
-        <div class="meter-caption">ТЕКУЩИЙ УРОВЕНЬ</div>
-        <div class="gauge" id="gauge"><div class="gauge-inner"><div class="number" id="currentDb">— — —</div><div class="unit uncal" id="dbUnit">dB SPL · НЕТ КАЛИБРОВКИ</div></div></div>
-        <div class="gauge-foot">PULSE SOUND · LIVE MONITOR</div>
+      <div class="readout">
+        <div class="number" id="currentDb">— — —</div>
+        <div class="unit uncal" id="dbUnit">dB SPL · НЕТ КАЛИБРОВКИ</div>
       </div>
       <div class="stats">
-        <div class="stat"><div class="stat-label">↗ МАКСИМУМ</div><div class="stat-value" id="maxDb">— — —</div></div>
+        <div class="stat"><div class="stat-label">↗ МАКС. РЕЗУЛЬТАТ</div><div class="stat-value" id="maxDb">— — —</div></div>
         <div class="stat"><div class="stat-label">ВХОД МИКРОФОНА</div><div class="stat-value" id="rawDb">— — <small>dBFS</small></div></div>
       </div>
       <button class="primary" id="meterToggle">▶ НАЧАТЬ ИЗМЕРЕНИЕ</button>
@@ -197,18 +189,17 @@
 
   function updateMeterUI(){
     const calibrated=calibration!==null;
-    const value=calibrated?Math.max(0,dbfs+calibration):null;
-    $('currentDb').textContent=calibrated?value.toFixed(1):'— — —';
-    $('maxDb').textContent=calibrated?Math.max(0,maxDbfs+calibration).toFixed(1)+' дБ':'— — —';
-    $('rawDb').innerHTML=dbfs.toFixed(1)+' <small>dBFS</small>';
-    $('dbUnit').textContent=calibrated?'dB SPL':'dB SPL · НЕТ КАЛИБРОВКИ';
+    const currentValue=calibrated?Math.max(0,dbfs+calibration):dbfs;
+    const maxValue=calibrated?Math.max(0,maxDbfs+calibration):maxDbfs;
+    $('currentDb').textContent=meterRunning?currentValue.toFixed(1):'— — —';
+    $('maxDb').textContent=meterRunning?maxValue.toFixed(1)+(calibrated?' дБ':' dBFS'):'— — —';
+    $('rawDb').innerHTML=(meterRunning?dbfs.toFixed(1):'— —')+' <small>dBFS</small>';
+    $('dbUnit').textContent=calibrated?'dB SPL':'dBFS · НЕ КАЛИБРОВАНО';
     $('dbUnit').classList.toggle('uncal',!calibrated);
     $('meterState').textContent=meterRunning?'ИЗМЕРЕНИЕ':'ОЖИДАНИЕ';
     $('meterState').classList.toggle('live',meterRunning);
     $('meterToggle').textContent=meterRunning?'■ ОСТАНОВИТЬ':'▶ НАЧАТЬ ИЗМЕРЕНИЕ';
-    $('meterNote').textContent=calibrated?'Оценочное значение SPL. Точность зависит от микрофона, обработки звука iPhone и качества калибровки.':'Для отображения примерного dB SPL откалибруй микрофон по эталонному шумомеру в настройках.';
-    const progress=calibrated?Math.max(0,Math.min(270,(value-40)/100*270)):0;
-    $('gauge').style.setProperty('--progress',progress+'deg');
+    $('meterNote').textContent=calibrated?'Оценочное значение SPL. Точность зависит от микрофона, обработки звука iPhone и качества калибровки.':'Без калибровки отображается уровень сигнала микрофона в dBFS. Для результата в dB SPL откалибруй микрофон по эталонному шумомеру.';
   }
   function meterTick(){
     if(!analyser)return;
