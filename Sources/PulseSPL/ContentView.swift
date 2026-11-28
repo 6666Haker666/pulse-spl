@@ -1,4 +1,6 @@
 import SwiftUI
+import AVFoundation
+import UIKit
 
 private enum PulseStyle {
     static let red = Color(red: 1.0, green: 0.12, blue: 0.16)
@@ -48,53 +50,72 @@ struct ContentView: View {
 }
 
 private struct PulseHeader: View {
-    @State private var animate = false
-
     var body: some View {
-        VStack(spacing: 9) {
-            HStack(spacing: 9) {
-                ZStack {
-                    Circle().fill(PulseStyle.red.opacity(0.14)).frame(width: 34, height: 34)
-                    Image(systemName: "waveform.path").font(.system(size: 17, weight: .bold)).foregroundStyle(PulseStyle.red)
-                }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("PULSE SOUND").font(.system(size: 17, weight: .black, design: .rounded)).tracking(2.2)
-                    Text("SPL LAB  /  AUDIO TOOLS").font(.system(size: 8, weight: .bold, design: .monospaced)).tracking(2.1).foregroundStyle(PulseStyle.muted)
-                }
-                Spacer()
-                Circle().fill(PulseStyle.red).frame(width: 6, height: 6)
-                    .shadow(color: PulseStyle.red, radius: 7)
-                Text("PULSE SPL").font(.system(size: 9, weight: .heavy, design: .monospaced)).tracking(1.2).foregroundStyle(.white.opacity(0.8))
+        ZStack {
+            LoopingHeaderVideo()
+            LinearGradient(
+                colors: [Color.black.opacity(0.28), .clear, Color.black.opacity(0.58)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            VStack(spacing: 7) {
+                Text("PULSE SOUND")
+                    .font(.system(size: 25, weight: .black, design: .rounded))
+                    .tracking(3)
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.8), radius: 8, y: 2)
+                Text("S P L")
+                    .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                    .tracking(5)
+                    .foregroundStyle(PulseStyle.red)
+                    .shadow(color: .black.opacity(0.8), radius: 6, y: 2)
             }
-            GeometryReader { proxy in
-                let width = proxy.size.width
-                ZStack {
-                    Capsule().fill(PulseStyle.red.opacity(0.16)).frame(height: 2)
-                    Canvas { context, size in
-                        var path = Path()
-                        path.move(to: CGPoint(x: 0, y: size.height / 2))
-                        for x in stride(from: 0.0, through: Double(size.width), by: 2) {
-                            let envelope = 0.15 + 0.85 * abs(sin(x / 37))
-                            let wave = sin((x / 8) + (animate ? 1.2 : 0)) * 7 * envelope
-                            path.addLine(to: CGPoint(x: CGFloat(x), y: CGFloat(Double(size.height / 2) + wave)))
-                        }
-                        context.stroke(path, with: .color(PulseStyle.red), lineWidth: 1.5)
-                    }
-                    .shadow(color: PulseStyle.red.opacity(0.9), radius: 4)
-                    .frame(width: width, height: 19)
-                }
-            }
-            .frame(height: 19)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 9)
-        .padding(.bottom, 13)
-        .background(Color.black.opacity(0.92))
-        .overlay(alignment: .bottom) { Rectangle().fill(PulseStyle.red.opacity(0.42)).frame(height: 0.5) }
-        .onAppear {
-            withAnimation(.linear(duration: 1.4).repeatForever(autoreverses: true)) { animate = true }
+        .frame(height: 164)
+        .frame(maxWidth: .infinity)
+        .clipped()
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(PulseStyle.red.opacity(0.65)).frame(height: 1)
         }
     }
+}
+
+private struct LoopingHeaderVideo: UIViewRepresentable {
+    private let videoURL = URL(string: "https://6666haker666.github.io/pulse-sound-store./assets/PULSE_SOUND_dark_red.mov%20(video-converter.com).mp4")!
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> PlayerContainerView {
+        let view = PlayerContainerView()
+        let player = AVQueuePlayer()
+        player.isMuted = true
+        player.automaticallyWaitsToMinimizeStalling = false
+        context.coordinator.looper = AVPlayerLooper(
+            player: player,
+            templateItem: AVPlayerItem(url: videoURL)
+        )
+        view.playerLayer.player = player
+        view.playerLayer.videoGravity = .resizeAspectFill
+        player.play()
+        return view
+    }
+
+    func updateUIView(_ uiView: PlayerContainerView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: PlayerContainerView, coordinator: Coordinator) {
+        uiView.playerLayer.player?.pause()
+        uiView.playerLayer.player = nil
+        coordinator.looper = nil
+    }
+
+    final class Coordinator {
+        var looper: AVPlayerLooper?
+    }
+}
+
+private final class PlayerContainerView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
 }
 
 private struct MeterScreen: View {
