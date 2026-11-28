@@ -112,7 +112,7 @@
       </div>
       <div class="stats">
         <div class="stat"><div class="stat-label">↗ МАКС. РЕЗУЛЬТАТ</div><div class="stat-value" id="maxDb">— — —</div></div>
-        <div class="stat"><div class="stat-label">ВХОД МИКРОФОНА</div><div class="stat-value" id="rawDb">— — <small>dBFS</small></div></div>
+        <div class="stat"><div class="stat-label">ВХОД МИКРОФОНА</div><div class="stat-value" id="rawDb">— — <small>dB</small></div></div>
       </div>
       <button class="primary" id="meterToggle">▶ НАЧАТЬ ИЗМЕРЕНИЕ</button>
       <div class="center"><button class="secondary" id="resetMax">СБРОСИТЬ МАКСИМУМ</button></div>
@@ -200,14 +200,14 @@
     const currentValue=calibrated?Math.max(0,dbfs+calibration):dbfs;
     const maxValue=calibrated?Math.max(0,maxDbfs+calibration):maxDbfs;
     $('currentDb').textContent=meterRunning?currentValue.toFixed(1):'— — —';
-    $('maxDb').textContent=meterRunning?maxValue.toFixed(1)+(calibrated?' дБ':' dBFS'):'— — —';
-    $('rawDb').innerHTML=(meterRunning?dbfs.toFixed(1):'— —')+' <small>dBFS</small>';
-    $('dbUnit').textContent=calibrated?'dB SPL':'dBFS · НЕ КАЛИБРОВАНО';
+    $('maxDb').textContent=meterRunning?maxValue.toFixed(1)+(calibrated?' дБ':' dB'):'— — —';
+    $('rawDb').innerHTML=(meterRunning?dbfs.toFixed(1):'— —')+' <small>dB</small>';
+    $('dbUnit').textContent=calibrated?'dB SPL':'dB · НЕ КАЛИБРОВАНО';
     $('dbUnit').classList.toggle('uncal',!calibrated);
     $('meterState').textContent=meterRunning?'ИЗМЕРЕНИЕ':'ОЖИДАНИЕ';
     $('meterState').classList.toggle('live',meterRunning);
     $('meterToggle').textContent=meterRunning?'■ ОСТАНОВИТЬ':'▶ НАЧАТЬ ИЗМЕРЕНИЕ';
-    $('meterNote').textContent=calibrated?'Оценочное значение SPL. Точность зависит от микрофона, обработки звука iPhone и качества калибровки.':'Без калибровки отображается уровень сигнала микрофона в dBFS. Для результата в dB SPL откалибруй микрофон по эталонному шумомеру.';
+    $('meterNote').textContent=calibrated?'Оценочное значение SPL. Точность зависит от микрофона, обработки звука iPhone и качества калибровки.':'Без калибровки отображается уровень сигнала микрофона в dB. Для результата в dB SPL откалибруй микрофон по эталонному шумомеру.';
   }
   function meterTick(){
     if(!analyser)return;
