@@ -1,5 +1,5 @@
-const CACHE = "pulse-spl-web-v4";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg?v=4"];
+const CACHE = "pulse-spl-web-v5";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
