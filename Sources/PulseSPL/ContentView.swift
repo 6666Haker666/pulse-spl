@@ -76,7 +76,7 @@ private struct PulseHeader: View {
                         for x in stride(from: 0.0, through: Double(size.width), by: 2) {
                             let envelope = 0.15 + 0.85 * abs(sin(x / 37))
                             let wave = sin((x / 8) + (animate ? 1.2 : 0)) * 7 * envelope
-                            path.addLine(to: CGPoint(x: x, y: Double(size.height / 2) + wave))
+                            path.addLine(to: CGPoint(x: CGFloat(x), y: CGFloat(Double(size.height / 2) + wave)))
                         }
                         context.stroke(path, with: .color(PulseStyle.red), lineWidth: 1.5)
                     }
